@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>¡Feliz Cumpleaños!</title>
+    <audio id="musica-fondo" loop>
+        <source src="fotos/CumpleFeliz.mp3" type="audio/mpeg">
+        Tu navegador no soporta el elemento de audio.
+    </audio>
+    <style>
+        :root {
+            --color-primario: #ff9a9e;
+            --color-secundario: #fad0c4;
+            --color-texto: #fff;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(to bottom, var(--color-primario), var(--color-secundario));
+            color: var(--color-texto);
+            text-align: center;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .contenedor-inicio-musica {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding-top: 30px; /* Espacio desde el borde superior */
+        width: 100%;
+        animation: fadeIn 2s ease-in;
+         }
+
+         .boton-musica-superior {
+            width: 80px; /* Un poco más grande para el inicio */
+            height: 80px;
+            background: linear-gradient(135deg, #ff9a9e, #ec407a);
+            border: 5px solid #fff;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(236, 64, 122, 0.3);
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            animation: palpitacion 2s infinite ease-in-out;
+        }
+
+    .icono-nota {
+        font-size: 2.5rem;
+        color: #fff;
+        z-index: 2;
+    }
+
+    .onda-musical {
+        position: absolute;
+        width: 100%;
+        height: 100%;
+        background-color: rgba(255, 255, 255, 0.5);
+        border-radius: 50%;
+        animation: expansionOnda 2s infinite ease-out;
+    }
+
+
+    /*carrucel */
+
+    /* El contenedor de la sección ocupa todo el ancho */
+.seccion-carrusel-stack {
+    width: 100%;
+    padding: 30px 0;
+    display: block; /* Permite que el margen auto funcione */
+    text-align: center;
+}
+
+    /* El stack de fotos centrado horizontalmente */
+    .stack-container {
+        position: relative;
+        width: 280px;      /* Ancho del carrusel */
+        height: 380px;     /* Alto del carrusel */
+        margin: 0 auto;    /* LA CLAVE: Centra horizontalmente */
+        perspective: 1000px;
+    }
+
+    .card {
+        position: absolute;
+        top: 0;
+        left: 0;           /* Alinea con el inicio del contenedor centrado */
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 20px;
+        border: 6px solid #fff;
+        box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        
+        /* Animación suave */
+        transition: all 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        opacity: 0;
+        transform: scale(0.8) translateY(20px);
+    }
+
+    /* Estado de la foto visible */
+    .card.active {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+        z-index: 2;
+    }
+
+    /* Estado de la foto que viene (se asoma por detrás) */
+    .card.next {
+        opacity: 0.5;
+        transform: scale(0.9) translateY(15px);
+        z-index: 1;
+    }
+
+
+
+
+        /* --- ARREGLO DEL CARRUSEL 2 --- */
+        .seccion-carrusel {
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+
+        .contenedor-carrusel {
+            position: relative;
+            width: 100%; 
+            max-width: 350px; /* Tamaño ideal para celular */
+            height: 450px;    /* Más alto para que no se corte la foto */
+            border-radius: 20px;
+            overflow: hidden;
+            border: 8px solid #fff;
+            background-color: #fff; /* Fondo blanco por si la foto carga lento */
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        .foto-carrusel {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            /* 'contain' muestra la foto completa, 'cover' la estira para llenar */
+            object-fit: cover; 
+            opacity: 0;
+            transition: opacity 1s ease-in-out;
+        }
+        .foto-carrusel.activa {
+            opacity: 1;
+        }
+
+        
+        /* --- MENSAJES CON FOTOS --- */
+        .tarjeta-mensaje {
+            background: rgba(255, 255, 255, 0.25);
+            backdrop-filter: blur(8px);
+            border-radius: 15px;
+            padding: 15px;
+            margin: 20px auto;
+            display: flex;
+            align-items: center;
+            width: 90%;
+            max-width: 500px;
+            opacity: 0;
+            transform: translateY(30px);
+            animation: slideUp 0.8s ease-out forwards;
+        }
+
+        .foto-mensaje {
+            width: 110px;
+            height: 110px;
+            border-radius: 70%; /* Foto redonda para estilo mensaje */
+            object-fit: cover;
+            margin-right: 15px;
+            border: 2px solid #fff;
+        }
+
+        .texto-mensaje { flex: 1; text-align: left; font-size: 0.95rem;color: #333; }
+
+        /* --- CONFETI --- */
+        .confeti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            top: -10px;
+            z-index: 999;
+            animation: caer linear forwards;
+        }
+
+        @keyframes caer {
+            to { transform: translateY(110vh) rotate(360deg); }
+        }
+
+        @keyframes slideUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        header { padding: 40px 20px; }
+
+        h1 {
+    font-family: 'Pacifico', cursive; /* Fuente elegante */
+    font-size: 3.5rem;
+    color: #5f0312c1;
+    text-align: center;
+    margin-top: 50px;
+    text-shadow: 
+        0 0 7px #fff,
+        0 0 10px #fff,
+        0 0 21px #fff,
+        0 0 42px #972439, /* Color rosa neón */
+        0 0 82px #ff4d6d,
+        0 0 92px #ff4d6d;
+    animation: brillar 2s infinite alternate;
+}
+
+@keyframes brillar {
+    from { opacity: 0.8; }
+    to { opacity: 1; transform: scale(1.02); }
+} 
+
+                /* --- ESTILOS DEL SOBRE --- */
+        .seccion-sobre {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 50px 0;
+        }
+
+        .sobre-wrapper {
+            position: relative;
+            width: 280px;
+            height: 180px;
+            background-color: #f06292; /* Color del sobre cerrado */
+            border-radius: 0 0 10px 10px;
+            cursor: pointer;
+            transition: transform 0.3s;
+        }
+
+        .sobre {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* La parte que se dobla hacia arriba */
+        .solapa {
+            position: absolute;
+            top: 0;
+            left: 0;
+            border-left: 140px solid transparent;
+            border-right: 140px solid transparent;
+            border-top: 100px solid #ec407a; /* Color de la tapa */
+            z-index: 3;
+            transition: transform 0.5s, z-index 0.2s;
+            transform-origin: top;
+        }
+
+        .cuerpo {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 140px solid #f48fb1;
+            border-right: 140px solid #f48fb1;
+            border-bottom: 90px solid #f06292;
+            z-index: 2;
+            border-radius: 0 0 10px 10px;
+        }
+
+        /* El papel con el mensaje */
+        .papel {
+            position: absolute;
+            top: 10px;
+            left: 15px;
+            width: 250px;
+            height: 160px;
+            background: white;
+            color: #333;
+            padding: 20px;
+            font-size: 0.9rem;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            z-index: 1;
+            transition: transform 0.5s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* --- CLASES DE ANIMACIÓN AL ABRIR --- */
+        .abierto .solapa {
+            transform: rotateX(180deg);
+            z-index: 0; /* Pasa atrás de la carta */
+        }
+
+        .abierto .papel {
+            transform: translateY(-100px); /* El papel sube */
+            z-index: 4; /* Pasa al frente de todo */
+        }
+
+        .instruccion {
+            margin-top: 20px;
+            font-size: 0.9rem;
+            animation: palpitacion 1.5s infinite;
+        }
+
+        @keyframes palpitacion {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        /*video*/
+
+    .seccion-pastel-video {
+    display: flex;
+    justify-content: center;
+    padding: 25px 0;
+    width: 100%;
+}
+
+    .contenedor-video-pastel {
+        position: relative;
+        width: 85%;
+        max-width: 350px;
+        border-radius: 25px;
+        overflow: hidden;
+        box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+        border: 6px solid #fff; /* Marco blanco elegante */
+        background-color: #000;
+    }
+
+    .video-background {
+        width: 100%;
+        height: auto;
+        display: block;
+        /* Esto asegura que el video cubra el espacio sin deformarse */
+        object-fit: cover; 
+    }
+
+    .contenedor-video-pastel {
+    position: relative;
+    width: 85%;
+    max-width: 350px;
+    margin: 0 auto;
+    border-radius: 25px;
+    overflow: hidden;
+    box-shadow: 0 15px 40px rgba(0,0,0,0.4);
+    border: 6px solid #fff;
+    background-color: #000;
+}
+
+.nombre-superior-video {
+    position: absolute;
+    top: 15px; /* Lo ubica cerca del borde superior del video */
+    left: 50%;
+    transform: translateX(-50%);
+    width: 90%;
+    text-align: center;
+    font-family: 'Pacifico', cursive; /* Asegúrate de tener esta fuente o una similar */
+    font-size: 1.8rem;
+    color: #fff;
+    /* Sombra fuerte para que resalte sobre cualquier color de glaseado */
+    text-shadow: 0 0 15px rgba(0,0,0,0.9), 2px 2px 5px rgba(0,0,0,0.7);
+    z-index: 10;
+    pointer-events: none;
+    
+    /* Animación de entrada */
+    animation: slideDownIn 2s ease-out forwards;
+}
+
+/* Animación: El nombre baja suavemente y aparece */
+@keyframes slideDownIn {
+    from {
+        opacity: 0;
+        top: -20px;
+    }
+    to {
+        opacity: 1;
+        top: 15px;
+    }
+}
+
+
+/*FLORES*/
+.contenedor-realista {
+  display: grid;
+  /* En celular: 2 columnas fijas de 140px. En PC: más columnas */
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); 
+  gap: 20px;
+  padding: 20px;
+  justify-items: center; /* Centra las burbujas en su celda */
+  perspective: 1000px;
+}
+
+.item-flor {
+  width: 130px; /* Tamaño ideal para que quepan 2 en iPhone/Android */
+  height: 130px;
+  border-radius: 50%; /* Esto hace el círculo perfecto */
+  overflow: hidden;
+  border: 4px solid rgba(255, 255, 255, 0.2); /* Un borde fino cristalino */
+  box-shadow: 0 10px 25px rgba(0,0,0,0.4), 
+              inset 0 0 15px rgba(0,0,0,0.2); /* Sombra interna para volumen */
+  
+  /* Movimiento de burbuja flotante */
+  animation: flotarBurbuja 6s ease-in-out infinite;
+  transition: transform 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.item-flor img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform: scale(1.1); /* Zoom ligero para evitar bordes blancos */
+}
+
+/* Animación: Flota y gira suavemente como si estuviera en agua */
+@keyframes flotarBurbuja {
+  0%, 100% { 
+    transform: translateY(0) rotate(0deg) scale(1); 
+  }
+  50% { 
+    transform: translateY(-12px) rotate(3deg) scale(1.05); 
+  }
+}
+
+/* Efecto al tocar la burbuja */
+.item-flor:active {
+  transform: scale(0.9) translateY(5px);
+  filter: brightness(1.2);
+}
+
+    </style>
+</head>
+<body>
+        
+    <header>
+        <h1>🌟 Para una persona especial: Mi Bubu🌟</h1>
+        <div class="contenedor-inicio-musica">
+        <button id="btn-musica-lindo" onclick="controlarMusicaLindo()" class="boton-musica-superior">
+            <span class="icono-nota">♪</span>
+            <span class="onda-musical"></span>
+        </button>
+    <p class="texto-instruccion">Toca el boton para empezar la sorpresa ⬆️ 🎵</p>
+</div>
+    </header>
+    <section class="seccion-sobre">
+    <div class="sobre-wrapper" id="sobre" onclick="abrirSobre()">
+        <div class="sobre">
+            <div class="solapa"></div>
+            <div class="cuerpo"></div>
+            <div class="papel" id="mensaje-carta">
+                <p>📩🎂¡Feliz cumpleaños Amor!❤️ <br><br> 
+                   Eres una mujer espectacular
+                   llena de sueños, alegria y fuerza.
+                   ¡En este dia mereces lo mejor!</p>
+            </div>
+        </div>
+    </div>
+    <p class="instruccion">¡Toca el sobre para abrirlo!</p>
+</section>
+
+    <section class="seccion-carrusel-stack">
+        <div class="stack-container">
+            <img src="fotos/bubu.jpg" class="card active">
+            <img src="fotos/bubu1.jpg" class="card">
+            <img src="fotos/bubu3.jpg" class="card">
+            <img src="fotos/bubu4.jpg" class="card">
+            <img src="fotos/bubu5.jpg" class="card">
+            <img src="fotos/bubu6.jpg" class="card">
+            <img src="fotos/bubu7.jpg" class="card">
+        
+        </div>
+    </section>
+
+    <section id="mensajes">
+        <div class="tarjeta-mensaje" style="animation-delay: 15.5s;">
+            <img src="fotos/bubu1.jpg" class="foto-mensaje">
+            <div class="texto-mensaje"><b>Te deseo toda la felicidad del mundo</b>, que nunca te falte la salud, el amor, la abundancia y que Dios haga realidad cada uno de tus sueños.</div>
+        </div>
+        <div class="tarjeta-mensaje" style="animation-delay: 20.5s;">
+            <img src="fotos/bubu.jpg" class="foto-mensaje">
+            <div class="texto-mensaje"><b>Pide tus deseos!, </b> Sopla las velas y veras que Dios te los cumplira.</div>
+        </div>
+        <div class="tarjeta-mensaje" style="animation-delay: 25.5s;">
+            <img src="fotos/bubu3.jpg" class="foto-mensaje">
+            <div class="texto-mensaje"><b>"Un dia a la vez!</b>, No todos los dias seran buenos, algunos seran una montaña rusa. Otros un pantano.Pero cada tanto, aparecera uno que te regala un respiro,
+            una carcajada, una cancion que te gusta o alguien que te escucha. y entonces entenderas porque vale la pena seguir un dia a la vez".</div>
+        </div>
+        <div class="tarjeta-mensaje" style="animation-delay: 30.5s;">
+            <img src="fotos/bubu5.jpg" class="foto-mensaje">
+            <div class="texto-mensaje"><b>Brilla con lo que eres!, </b> Admiro la gran energia y vitalida  tan vibrante que irradias.
+                Inteligente, fuerte y con una sensibilidad que me cautiva cada día,
+                Ver cómo enfrentas cada reto con esa valentía me llena de orgullo y me inspira a ser mejor.
+                Tu carácter íntegro es lo que más respeto; eres una mujer de una sola pieza y me siento afortunado de caminar a tu lado.
+             </div>
+        </div>
+        <div class="tarjeta-mensaje" style="animation-delay: 35.5s;">
+            <img src="fotos/bubu4.jpg" class="foto-mensaje">
+            <div class="texto-mensaje">Que este año que comienzas hoy,  sea el escenario de tus mejores momentos. Deseo que sigas descubriendo todo lo que eres capaz de lograr y que yo pueda estar ahí para celebrarlo contigo. ¡Te amo!".</div>
+        </div>
+        <div class="tarjeta-mensaje" style="animation-delay: 40.5s;">
+            <img src="fotos/dudu.jpg" class="foto-mensaje">
+            <div class="texto-mensaje">Que se te abran todas las puertas que buscas y que sigas creciendo con esa fuerza que tienes. Estoy emocionado de ver todo lo que vas a lograr en este nuevo ciclo.
+
+             </div>
+    </section>
+
+    <section class="seccion-carrusel">
+        <div class="contenedor-carrusel">
+            <img src="fotos/1.jpg" class="foto-carrusel activa">
+            <img src="fotos/2.jpg" class="foto-carrusel">
+            <img src="fotos/3.jpg" class="foto-carrusel">
+            <img src="fotos/4.jpg" class="foto-carrusel">
+            <img src="fotos/5.jpg" class="foto-carrusel">
+            <img src="fotos/6.jpg" class="foto-carrusel">
+            <img src="fotos/7.jpg" class="foto-carrusel">
+            <img src="fotos/8.jpg" class="foto-carrusel">
+            <img src="fotos/9.jpg" class="foto-carrusel">
+            <img src="fotos/10.jpg" class="foto-carrusel">
+            <img src="fotos/11.jpg" class="foto-carrusel">
+            <img src="fotos/12.jpg" class="foto-carrusel">
+            <img src="fotos/13.jpg" class="foto-carrusel">
+            <img src="fotos/14.jpg" class="foto-carrusel">
+            <img src="fotos/15.jpg" class="foto-carrusel">
+            <img src="fotos/16.jpg" class="foto-carrusel">
+            <img src="fotos/17.jpg" class="foto-carrusel">
+        </div>
+    </section>
+
+    <section class="seccion-pastel-video">
+    <div class="contenedor-video-pastel">
+        <video id="video-pastel" autoplay loop muted playsinline class="video-background">
+            <source src="fotos/videodudu.mp4" type="video/mp4">
+            Tu navegador no soporta video.
+        </video>
+        
+        <div class="nombre-animado-video">Mi Bubu Lucero</div>
+    </div>
+    </section>
+
+    <div class="contenedor-realista">
+    <div class="item-flor" style="animation-delay: 0s;"><img src="fotos/flor.png"></div>
+    <div class="item-flor" style="animation-delay: 1s;"><img src="fotos/flor2.png"></div>
+    <div class="item-flor" style="animation-delay: 2s;"><img src="fotos/flor3png.png"></div>
+    <div class="item-flor" style="animation-delay: 1.5s;"><img src="fotos/flor4.png"></div>
+</div>
+    <script>
+        // --- LÓGICA DEL BOTÓN MUSICAL LINDO ---
+
+function controlarMusicaLindo() {
+    const audio = document.getElementById('musica-fondo');
+    const icono = document.querySelector('.icono-nota');
+
+    if (audio.paused) {
+        audio.play().then(() => {
+            icono.innerText = "⏸";
+            // Opcional: Desplazar suavemente hacia abajo al iniciar
+            window.scrollBy({ top: 200, behavior: 'smooth' });
+        });
+    } else {
+        audio.pause();
+        icono.innerText = "♪";
+    }
+}
+
+document.addEventListener('DOMContentLoaded', () => {
+    const cards = document.querySelectorAll('.card');
+    let currentIndex = 0;
+
+    function moverCarrusel() {
+        // 1. Limpiamos todas las clases
+        cards.forEach(card => {
+            card.classList.remove('active', 'next');
+        });
+
+        // 2. La imagen actual se vuelve 'active'
+        cards[currentIndex].classList.add('active');
+
+        // 3. La que sigue se asoma un poco con 'next'
+        let nextIndex = (currentIndex + 1) % cards.length;
+        cards[nextIndex].classList.add('next');
+
+        // 4. Preparamos el índice para el siguiente movimiento
+        currentIndex = (currentIndex + 1) % cards.length;
+    }
+
+    // --- LA CLAVE: Ejecutar una vez inmediatamente antes del intervalo ---
+    moverCarrusel(); 
+
+    // Después, programamos que se repita cada 3 segundos
+    setInterval(moverCarrusel, 3000);
+});
+
+
+    //video//
+    const video = document.getElementById('video-regalo');
+    const musicaFondo = document.getElementById('musica-fondo');
+
+    // Verificamos que AMBOS existan antes de hacer nada
+    if (video && musicaFondo) {
+        video.onplay = function() {
+            musicaFondo.pause(); 
+            console.log("Música pausada para ver el video.");
+        };
+
+        video.onpause = function() {
+            // Solo la reanuda si el botón de música general estaba activo antes
+            musicaFondo.play().catch(e => console.log("Audio esperando interacción"));
+            console.log("Música reanudada.");
+        };
+    } else {
+        console.error("No se encontró el video o el audio. Revisa los IDs en tu HTML.");
+    }
+
+        // --- CARRUSEL 2---
+    let i = 0;
+    const fotos = document.querySelectorAll('.foto-carrusel');
+    setInterval(() => {
+        fotos[i].classList.remove('activa');
+        i = (i + 1) % fotos.length;
+        fotos[i].classList.add('activa');
+    }, 3000);
+
+        // --- CONFETI INFINITO ---
+        function crearConfeti() {
+            const c = document.createElement('div');
+            c.classList.add('confeti');
+            c.style.left = Math.random() * 100 + "vw";
+            c.style.backgroundColor = ["#fff","#ff4081","#ffeb3b","#2196f3"][Math.floor(Math.random()*4)];
+            c.style.animationDuration = (Math.random() * 3 + 2) + "s";
+            document.body.appendChild(c);
+            setTimeout(() => c.remove(), 5000);
+        }
+        setInterval(crearConfeti, 150);
+
+        function abrirSobre() {
+        const sobre = document.getElementById('sobre');
+        sobre.classList.toggle('abierto'); // Si está cerrado lo abre, y viceversa
+        
+        // Si quieres que la música empiece al abrir el sobre:
+        iniciarMusica(); 
+        }function abrirSobre() {
+            const sobre = document.getElementById('sobre');
+            sobre.classList.toggle('abierto'); // Si está cerrado lo abre, y viceversa
+            
+            // Si quieres que la música empiece al abrir el sobre:
+            iniciarMusica(); 
+        }
+        
+
+
+
+
+
+    </script>
+</body>
+</html>
